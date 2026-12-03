@@ -198,27 +198,37 @@ MEDIA_PR_BAND = {
 }
 
 
+# 部員（選手・マネージャー・スタッフ）が読む記事の分類。cta: sponsor の記事でも、
+# 応援者向けの帯ではなく学生向けのガクチカ資料の帯を出す（frontmatter は変えず分類で決める）。
+PLAYER_CATEGORIES = frozenset({"セーリング技術", "メンタル", "体調管理", "怪我・体調", "技術・知識", "栄養", "練習", "道具", "道具・メンテナンス", "道具・用語", "安全", "合宿・遠征", "遠征・合宿"})
+
+
 # cta: の値から計測の position（cta_band_<種類>）に使う種類名への対応。値が違うものだけ書く。
 _CTA_BAND_KINDS = {"shukatsu": "gakuchika"}
 
 
-def cta_band(cta_value: str | None) -> str:
+def cta_band(cta_value: str | None, category: str | None = None) -> str:
     """記事frontmatterの cta 値ごとのCTA帯。
 
     cta: sponsor の記事（自動生成の部活紹介）は読者の大半が学生・保護者・OBのため、
     sponsor帯の直後にプラットフォーム（協賛）と取材募集の導線のみを表示する
     （学生向け就活・資料DL導線は載せない）。
+    分類が PLAYER_CATEGORIES（部員が読む記事）の cta: sponsor は、協賛の帯の代わりにガクチカ資料の帯を出す。
     計測の position は「cta_band_<種類>」で帯ごとに分ける。
     """
     value = (cta_value or "").strip()
     cfg = CTA_BANDS.get(value)
     if not cfg:
         return ""
+    position = f'cta_band_{_CTA_BAND_KINDS.get(value, value)}'
+    if value == "sponsor" and category in PLAYER_CATEGORIES:
+        cfg = CTA_BANDS["shukatsu"]
+        position = "cta_band_gakuchika_player"
     url = tunakare_url(TUNAKARE_BASE[cfg["base"]], cfg["campaign"])
     band = ('<section class="cta-band">'
             f'<p class="pr-badge">PR</p><h2>{escape(cfg["heading"])}</h2>'
             f'<p>{escape(cfg["text"])}</p>'
-            f'<p>{tunakare_link(url, cfg["label"], cfg["cv"], position=f'cta_band_{_CTA_BAND_KINDS.get(value, value)}')}</p></section>')
+            f'<p>{tunakare_link(url, cfg["label"], cfg["cv"], position=position)}</p></section>')
     if value == "sponsor":
         band += ('<section class="cta-band cta-band-sub">'
                  f'<p class="pr-badge">PR</p><h2>{escape(MEDIA_PR_BAND["heading"])}</h2>'
@@ -1137,7 +1147,7 @@ def build_articles(articles, meta):
         body += f'<div class="article">{art_html}</div>'
         if 'class="term"' in art_html:
             body += TERM_TIP_SCRIPT
-        body += cta_band(a.get("cta"))
+        body += cta_band(a.get("cta"), a.get("category"))
         body += shukatsu_cta_band()
         if related_html:
             body += f'<section><h2>あわせて読む</h2><ul>{related_html}</ul></section>'
