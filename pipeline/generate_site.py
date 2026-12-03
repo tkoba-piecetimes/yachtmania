@@ -67,11 +67,18 @@ def tunakare_url(base_url: str, campaign: str) -> str:
     return f"{base_url}{sep}utm_source={TUNAKARE_UTM_SOURCE}&utm_medium=referral&utm_campaign={campaign}"
 
 
+def _gtag_onclick(event: str, position: str, **extra) -> str:
+    """クリック計測の onclick 属性。設置場所(position)とページ種別(body の data-page-type)を付ける。"""
+    params = "".join(f"{k}:'{v}'," for k, v in extra.items())
+    return (f'onclick="window.gtag&&gtag(\'event\',\'{event}\',{{{params}position:\'{position}\','
+            'page_type:document.body.dataset.pageType})"')
+
+
 def tunakare_link(url: str, label: str, cv_event: str, cls: str = "cta",
                    position: str = "sponsor_block") -> str:
     return (f'<a class="{cls}" href="{escape(url)}" target="_blank" rel="noopener sponsored" '
             f'data-cta="{escape(cv_event)}" data-position="{escape(position)}" '
-            f"onclick=\"window.gtag&&gtag('event','{cv_event}')\">{escape(label)}</a>")
+            + _gtag_onclick(cv_event, position) + f">{escape(label)}</a>")
 
 
 SPONSOR_CTA_URL = tunakare_url(TUNAKARE_BASE["sponsor_top"], "sponsor")
@@ -83,6 +90,7 @@ SHUKATSU_REGISTER_URL = "https://shukatsu.tunakare.jp/register?utm_source=yachtm
 # D2026-09-09（木場さん決定）: 学生向け主導線を競技名入りガクチカ資料DLに変更
 SPORT_NAME: str = "ヨット"
 GAKUCHIKA_URL: str = tunakare_url(TUNAKARE_BASE["gakuchika"], "gakuchika-template")
+GAKUCHIKA_DATA_URL: str = tunakare_url(TUNAKARE_BASE["gakuchika"], "gakuchika-data")  # データページの学生向け帯
 
 # ---- お問い合わせ（中立リレーAPI経由・運営元秘匿。メディアSNS統合要件定義_2026-08 §3-1）
 CONTACT_MEDIA_KEY = "yacht"
@@ -228,7 +236,7 @@ def shukatsu_cta_band(position: str = "shukatsu_cta_band") -> str:
             '<span class="pr-tag-light">PR</span>'
             f'<p class="shukatsu-cta-band-text"><strong>{escape(heading)}</strong><br>{escape(sub)}</p>'
             f'<a class="cta" href="{escape(SHUKATSU_REGISTER_URL)}" rel="noopener" '
-            'onclick="window.gtag&&gtag(\'event\',\'cv_shukatsu_click\')">無料で就活相談を始める →</a></section>')
+            + _gtag_onclick("cv_shukatsu_click", position) + '>無料で就活相談を始める →</a></section>')
 
 
 def sticky_bar() -> str:
@@ -238,7 +246,7 @@ def sticky_bar() -> str:
         '<span class="pr-badge">PR</span>'
         f'<span class="sticky-cta-text">{escape(SPORT_NAME)}部のガクチカ テンプレ＆例文集（無料PDF）</span>'
         f'<a class="cta" href="{escape(GAKUCHIKA_URL)}" target="_blank" rel="noopener sponsored" '
-        "onclick=\"window.gtag&&gtag('event','cv_gakuchika_click')\">受け取る</a>"
+        + _gtag_onclick("cv_gakuchika_click", "sticky") + ">受け取る</a>"
         '<button type="button" class="sticky-cta-close" id="sticky-cta-close" aria-label="閉じる">&times;</button>'
         '</div>'
     )
@@ -266,7 +274,7 @@ CTA_VIEW_SCRIPT = """<script>
         if (entry.isIntersecting && !seen.has(entry.target)) {
           seen.add(entry.target);
           var el = entry.target;
-          window.gtag && gtag('event', 'cta_view', { cta: el.dataset.cta, position: el.dataset.position || el.dataset.ctaLocation });
+          window.gtag && gtag('event', 'cta_view', { cta: el.dataset.cta, position: el.dataset.position || el.dataset.ctaLocation, page_type: document.body.dataset.pageType });
         }
       });
     }, { threshold: 0.5 });
@@ -568,7 +576,7 @@ def contact_feature_cta(rel):
     """チーム・大学ページ向け: 部の紹介記事（無料）の依頼導線。location=team-feature で計測。"""
     return ('<p class="contact-cta">この部の関係者の方へ：部の紹介記事を無料で作成します。'
             f'<a href="{rel}contact/index.html?type=feature" data-cta="contact_click" data-cta-location="team-feature" '
-            'onclick="window.gtag&&gtag(\'event\',\'contact_click\',{location:\'team-feature\'})">依頼する →</a></p>')
+            + _gtag_onclick("contact_click", "contact_team-feature", location="team-feature") + '>依頼する →</a></p>')
 
 
 def contact_cta(rel, location):
@@ -576,7 +584,7 @@ def contact_cta(rel, location):
     location: standings|schedule|match|team|result。クリックはGA4 contact_clickで計測。"""
     return ('<p class="contact-cta">掲載内容の誤りや、試合・チームに関する情報提供は編集部までお知らせください。'
             f'<a href="{rel}contact/index.html" data-cta="contact_click" data-cta-location="{location}" '
-            f'onclick="window.gtag&&gtag(\'event\',\'contact_click\',{{location:\'{location}\'}})">編集部に連絡する →</a></p>')
+            + _gtag_onclick("contact_click", f"contact_{location}", location=location) + '>編集部に連絡する →</a></p>')
 
 
 NAV_ITEMS = [
@@ -592,7 +600,7 @@ NAV_ITEMS = [
 
 
 def page(rel, title, body, meta, *, path="", desc="", extra_head="", og_type="website",
-         subnav="", sitemap=True, sticky=""):
+         subnav="", sitemap=True, sticky="", page_type="other"):
     if sitemap:
         _sitemap_paths.append(path)
     else:
@@ -636,7 +644,7 @@ def page(rel, title, body, meta, *, path="", desc="", extra_head="", og_type="we
 <link rel="stylesheet" href="{rel}assets/experience.css">
 <script defer src="{rel}assets/experience.js"></script>
 </head>
-<body{body_class}>
+<body{body_class} data-page-type="{page_type}">
 <a class="skip-link" href="#main-content">本文へ移動</a>
 <header class="site-header">
   <div class="header-inner">
@@ -756,6 +764,19 @@ def article_card(a, rel):
             f' <span class="note">{escape(a["date"])}</span></p>'
             f'<h3><a href="{rel}articles/{a["slug"]}/index.html">{escape(a["title"])}</a></h3>'
             f'<p class="note">{escape(a["description"])}</p></div>')
+
+
+def gakuchika_data_band(kind):
+    """データページ（トップ・水域・成績・カレンダー）の学生向け帯。1ページに1つ、主データの直後に置く。
+    kind: home / league / standings / archive / schedule / match。クリックは cv_gakuchika_click（position=data_<kind>）。"""
+    heading = f"{SPORT_NAME}部の学生の方へ"
+    sub = "メールアドレス・学年・所属の入力で受け取れます。"
+    label = f"{SPORT_NAME}部のガクチカ、書き方テンプレ＆例文集（無料PDF）を受け取る"
+    return (f'<section class="shukatsu-cta-band data-cta-band" data-cta="cv_gakuchika_click" data-position="data_{kind}">'
+            '<span class="pr-tag-light">PR</span>'
+            f'<p class="shukatsu-cta-band-text"><strong>{escape(heading)}</strong><br>{escape(sub)}</p>'
+            f'<a class="cta" href="{escape(GAKUCHIKA_DATA_URL)}" target="_blank" rel="noopener sponsored" '
+            + _gtag_onclick("cv_gakuchika_click", f"data_{kind}") + f'>{escape(label)} →</a></section>')
 
 
 def related_scope(code):
@@ -918,6 +939,7 @@ def build_region(code, data, articles=None):
     else:
         body += '<p class="note">この水域の成績PDFはまだ検知されていません。</p>'
     body += '</section>'
+    body += gakuchika_data_band("league")
 
     if region_article:
         # index-lane-link: 水域まとめ記事への内部リンク
@@ -932,7 +954,8 @@ def build_region(code, data, articles=None):
     write_page(f"regions/{code}",
                page(rel, title, body, meta,
                     path=f"regions/{code}/",
-                    desc=f'{r["name"]}水域の大学ヨット部。加盟大学ディレクトリと大会成績PDFリンクをまとめています。'))
+                    desc=f'{r["name"]}水域の大学ヨット部。加盟大学ディレクトリと大会成績PDFリンクをまとめています。',
+                    page_type="league"))
 
 
 # ---------------------------------------------------------------- universities
@@ -992,7 +1015,7 @@ def build_universities(data, articles=None):
                    page(rel, f'{u["name"]} ヨット部 | ヨットマニア', body, meta,
                         path=f"universities/{u['slug']}/",
                         desc=f'{u["name"]}ヨット部。{r["name"]}水域所属。大会成績PDFリンクへの導線。',
-                        sticky=sticky_bar()))
+                        sticky=sticky_bar(), page_type="team"))
 
 
 # ---------------------------------------------------------------- calendar / results (全件)
@@ -1064,6 +1087,7 @@ def build_result_detail(p, data, articles=None):
                  '大学ごとの最終得点・順位のみを掲載しています。詳細は元のPDFをご確認ください。</p>')
         body += render_summary_table(parsed) + '</section>'
 
+    body += gakuchika_data_band("match")
     body += related_block("match", region_name, articles or [], rel, body, code=p["region"], terms=[p["class"]])
     body += contact_cta(rel, "match")
     body += build_sponsor_block(heading=f'{region_name}水域の部活を応援する')
@@ -1071,7 +1095,8 @@ def build_result_detail(p, data, articles=None):
     write_page(f"results/{p['id']}",
                page(rel, f'{p["filename"]} 大会結果 | ヨットマニア', body, meta,
                     path=f"results/{p['id']}/",
-                    desc=f'{p["filename"]}（{p["class"]}・{p["year_label"]}）の大会結果ページ。'))
+                    desc=f'{p["filename"]}（{p["class"]}・{p["year_label"]}）の大会結果ページ。',
+                    page_type="match"))
 
 
 # ---------------------------------------------------------------- global pages
@@ -1086,7 +1111,7 @@ def build_articles(articles, meta):
             f'<div class="digest">{cards}</div>')
     write_page("articles",
                page(rel, "読みもの | ヨットマニア", body, meta,
-                    path="articles/", desc="大学ヨットに関する記事一覧。"))
+                    path="articles/", desc="大学ヨットに関する記事一覧。", page_type="article_index"))
     rel = "../../"
     glossary_terms = load_glossary_terms()
     for a in articles:
@@ -1117,7 +1142,7 @@ def build_articles(articles, meta):
         write_page(f"articles/{a['slug']}",
                    page(rel, f'{a["title"]} | ヨットマニア', body, meta,
                         path=f'articles/{a["slug"]}/', desc=a.get("description", ""), og_type="article",
-                        extra_head=jsonld + "\n", sticky=sticky_bar()))
+                        extra_head=jsonld + "\n", sticky=sticky_bar(), page_type="article"))
 
 
 # ---------------------------------------------------------------- contact
@@ -1458,6 +1483,8 @@ td.note { color:var(--sub); font-size:.78rem; }
   font-size:.62rem; font-weight:800; padding:.12em .5em; border-radius:5px;
   letter-spacing:.05em; vertical-align:middle; }
 
+.data-cta-band { padding:.8rem 1.1rem; margin:1.4rem 0 0; }
+.data-cta-band .cta { max-width:100%; background:#fff; color:var(--navy); }
 .related-reads .digest-card h3 { font-size:.9rem; }
 
 .support-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));

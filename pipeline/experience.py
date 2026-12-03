@@ -51,6 +51,7 @@ def home(g, data, articles):
     <section class="sailing-hero"><div class="hero-copy"><p class="eyebrow">YACHTMANIA / SAIL TOGETHER</p><h1>風を読む。<br>仲間と、挑む。</h1><p>自分の海も、ライバルの海も。<br>大学ヨットに夢中な、すべての人へ。</p><div class="hero-actions"><a class="cta" href="results/">大会結果を見る ↗</a><a class="text-link" href="my-team/">マイチームを選ぶ →</a></div></div><img src="assets/hero.jpg" alt="帆を上げ、仲間と海を進むヨットのイメージ" width="1440" height="810"><span class="hero-caption">ONE TEAM. ONE HORIZON.</span></section>
     <div class="metrics"><div><strong>09</strong><span>水域の成績を掲載</span></div><div><strong>{n}</strong><span>掲載大学 / 2水域</span></div><div><strong>{r}</strong><span>公式成績資料</span></div><a href="archive/">記録から、次のレースへ。<br><b>データベースを開く ↗</b></a></div>
     <section class="regatta-section">{section_title('01','REGATTA CENTER','次のレースを、見逃すな。','calendar/','大会カレンダー')}<div class="regatta-grid"><div class="event-list">{events_html(g,data,3)}</div><aside class="results-promo"><p class="eyebrow">RACE RESULTS</p><h3>あの大会の結果を、<br>もう一度。</h3><p>水域・年度・クラスから、<br>公式成績を探そう。</p><div class="class-links"><a href="results/?class=470級">470級 ↗</a><a href="results/?class=スナイプ級">スナイプ級 ↗</a></div><p class="meta">成績の掲載年度は検索画面で確認できます。</p></aside></div><p class="meta">日程は近畿北陸学連・全日本学連の掲載情報。開催期間の表示は日付によるもので、実施状況の速報ではありません。</p></section>
+    {g.gakuchika_data_band('home')}
     <section>{section_title('02','SAILING AREAS','あなたの水域は、ここに。','regions/','水域一覧')}<div class="area-grid">'''
     for i, code in enumerate(g.REGION_ORDER, 1):
         count = len(data['by_region'].get(code, []))
@@ -60,7 +61,7 @@ def home(g, data, articles):
     if articles:
         body += '<section>' + section_title('03','JOURNAL','ヨットを、もっと深く。','articles/','読みもの一覧') + '<div class="digest">' + ''.join(g.article_card(a,'') for a in articles[:3]) + '</div></section>'
     body += f'''<section class="support-feature" id="support"><p class="eyebrow">BEYOND THE RACE / PR</p><h2>その挑戦を、<br>部活の未来につなげよう。</h2><div class="support-cards"><div><h3>部活の活動を、もっと広げたい。</h3><p>遠征費や用具費。チームの活動を支える企業協賛をツナカレで。</p>{g.tunakare_link(g.tunakare_url(g.TUNAKARE_BASE['listing_lp'],'listing'),'協賛募集を無料で掲載 ↗','cv_listing_click')}</div><div><h3>頑張る部活を、応援したい。</h3><p>活動内容や協賛条件を確認して、応援したい部活との接点を。</p>{g.tunakare_link(g.SPONSOR_CTA_URL,'協賛募集中の部活を探す ↗','cv_sponsor_click')}</div></div></section>'''
-    g.write_page('',g.page('','ヨットマニア | 大学ヨットの大会・結果・データベース',body,data['meta'],desc='全国9水域の大学ヨット。大会日程、470級・スナイプ級の成績、大学情報を探せるヨットマニア。'))
+    g.write_page('',g.page('','ヨットマニア | 大学ヨットの大会・結果・データベース',body,data['meta'],desc='全国9水域の大学ヨット。大会日程、470級・スナイプ級の成績、大学情報を探せるヨットマニア。',page_type='home'))
 
 
 def result_info(g, p):
@@ -111,15 +112,17 @@ def results(g, data, archive=False):
             body += f'<a href="../results/{p["id"]}/">この大会の詳細 →</a>'
         body += '</div></article>'
     body += '</div>'
+    body += g.gakuchika_data_band('archive' if archive else 'standings')
     if archive:
         body += '<p class="note">掲載のない年度は未収録です。記録が存在しないことを示すものではありません。</p>'
     body += g.contact_cta('../','schedule')
-    g.write_page(route,g.page('../',title+' | ヨットマニア',body,data['meta'],path=route+'/',desc='大学ヨットの大会結果を水域・年度・クラス・大学名から検索。成績表をページ内で閲覧できます。'))
+    g.write_page(route,g.page('../',title+' | ヨットマニア',body,data['meta'],path=route+'/',desc='大学ヨットの大会結果を水域・年度・クラス・大学名から検索。成績表をページ内で閲覧できます。',page_type='archive' if archive else 'standings'))
 
 
 def calendar(g, data):
     body = '<div class="page-intro"><p class="eyebrow">REGATTA CALENDAR</p><h1>大会カレンダー</h1><p>次のスタートラインを、ここで確かめる。</p></div>'
     body += '<div data-calendar><div class="calendar-tabs" role="group" aria-label="日程の表示"><button type="button" data-period="upcoming" aria-pressed="true">開催中・これから</button><button type="button" data-period="past" aria-pressed="false">終了した大会</button><button type="button" data-period="all" aria-pressed="false">すべて</button></div><p class="meta">開催期間の表示は日付によるものです。延期・中止・時刻などはリンク先の公式発表をご確認ください。</p><div class="event-list">' + events_html(g,data) + '</div><p data-calendar-empty hidden>該当する大会はありません。</p></div>'
+    body += g.gakuchika_data_band('schedule')
     meetings = [e for e in data['calendar'] if re.search('総会|講習|会議',e['event'])]
     if meetings:
         body += '<section><details><summary>学連行事・講習会を見る</summary>' + g.calendar_table(''.join(g.calendar_row(e,'../') for e in meetings)) + '</details></section>'
@@ -130,7 +133,7 @@ def calendar(g, data):
         body += '<section><h2>水域別の公式スケジュール資料</h2><p class="note">過年度の資料を含みます。ファイル名の年度をご確認ください。</p><ul>' + ''.join(f'<li><a href="{h(p["url"])}" target="_blank" rel="noopener">{h(p["filename"])}</a></li>' for p in data['schedule_pdfs']) + '</ul></section>'
     body += '<p class="note">日付付き予定は近畿北陸学連のスケジュールから掲載しています。全国のすべての大会を網羅しているものではありません。</p>'
     body += g.contact_cta('../','schedule')
-    g.write_page('calendar',g.page('../','大会カレンダー | ヨットマニア',body,data['meta'],path='calendar/'))
+    g.write_page('calendar',g.page('../','大会カレンダー | ヨットマニア',body,data['meta'],path='calendar/',page_type='schedule'))
 
 
 def my_team(g,data):
