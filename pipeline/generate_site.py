@@ -135,18 +135,18 @@ def build_sponsor_block(*, heading="この部を応援する") -> str:
     shukatsu_url = tunakare_url(TUNAKARE_BASE["shukatsu"], "shukatsu")
     biz_guide_url = tunakare_url(TUNAKARE_BASE["biz_guide"], "biz-guide")
     body += (f'<p>この部活・競技を応援したい方へ: '
-             f'{tunakare_link(sponsor_top, "ツナカレで協賛募集中の部活を探す →", "cv_sponsor_click")}</p>'
+             f'{tunakare_link(sponsor_top, "ツナカレで協賛募集中の部活を探す →", "cv_sponsor_click", position="sponsor_block_sponsor")}</p>'
              f'<p>この部の学生の方へ: '
-             f'{tunakare_link(GAKUCHIKA_URL, f"{SPORT_NAME}部のガクチカ、書き方テンプレ＆例文集（無料PDF）を受け取る", "cv_gakuchika_click")}</p>'
+             f'{tunakare_link(GAKUCHIKA_URL, f"{SPORT_NAME}部のガクチカ、書き方テンプレ＆例文集（無料PDF）を受け取る", "cv_gakuchika_click", position="sponsor_block_gakuchika")}</p>'
              f'<p class="note">部活と両立できる就活相談もあります: '
-             f'{tunakare_link(shukatsu_url, "就活相談（無料・メールで回答） →", "cv_shukatsu_click", cls="cta cta-alt")}</p>'
+             f'{tunakare_link(shukatsu_url, "就活相談（無料・メールで回答） →", "cv_shukatsu_click", cls="cta cta-alt", position="sponsor_block_shukatsu")}</p>'
              f'<p class="note">体育会学生の採用を検討中の企業の方へ: '
-             f'{tunakare_link(biz_guide_url, "体育会学生採用ガイド2026（無料資料） →", "cv_guide_click", cls="cta cta-alt")}</p>'
+             f'{tunakare_link(biz_guide_url, "体育会学生採用ガイド2026（無料資料） →", "cv_guide_click", cls="cta cta-alt", position="sponsor_block_guide")}</p>'
              f'<p class="note">掲載をご希望の部活関係者の方へ: '
-             f'{tunakare_link(listing_url, "協賛募集を無料で掲載する →", "cv_listing_click", cls="cta cta-alt")}</p>')
+             f'{tunakare_link(listing_url, "協賛募集を無料で掲載する →", "cv_listing_click", cls="cta cta-alt", position="sponsor_block_listing")}</p>')
     media_url = tunakare_url(TUNAKARE_BASE["media_contact"], "media-pr")
     body += (f'<p class="note">取材してほしい部活を募集中: '
-             f'{tunakare_link(media_url, "取材を依頼する →", "cv_media_pr_click", cls="cta cta-alt")}</p>')
+             f'{tunakare_link(media_url, "取材を依頼する →", "cv_media_pr_click", cls="cta cta-alt", position="sponsor_block_media")}</p>')
     body += '</section>'
     return body
 
@@ -198,12 +198,17 @@ MEDIA_PR_BAND = {
 }
 
 
+# cta: の値から計測の position（cta_band_<種類>）に使う種類名への対応。値が違うものだけ書く。
+_CTA_BAND_KINDS = {"shukatsu": "gakuchika"}
+
+
 def cta_band(cta_value: str | None) -> str:
     """記事frontmatterの cta 値ごとのCTA帯。
 
     cta: sponsor の記事（自動生成の部活紹介）は読者の大半が学生・保護者・OBのため、
     sponsor帯の直後にプラットフォーム（協賛）と取材募集の導線のみを表示する
     （学生向け就活・資料DL導線は載せない）。
+    計測の position は「cta_band_<種類>」で帯ごとに分ける。
     """
     value = (cta_value or "").strip()
     cfg = CTA_BANDS.get(value)
@@ -213,12 +218,12 @@ def cta_band(cta_value: str | None) -> str:
     band = ('<section class="cta-band">'
             f'<p class="pr-badge">PR</p><h2>{escape(cfg["heading"])}</h2>'
             f'<p>{escape(cfg["text"])}</p>'
-            f'<p>{tunakare_link(url, cfg["label"], cfg["cv"], position="cta_band")}</p></section>')
+            f'<p>{tunakare_link(url, cfg["label"], cfg["cv"], position=f'cta_band_{_CTA_BAND_KINDS.get(value, value)}')}</p></section>')
     if value == "sponsor":
         band += ('<section class="cta-band cta-band-sub">'
                  f'<p class="pr-badge">PR</p><h2>{escape(MEDIA_PR_BAND["heading"])}</h2>'
                  f'<p>{escape(MEDIA_PR_BAND["text"])}</p>'
-                 f'<p>{tunakare_link(MEDIA_CONTACT_URL, MEDIA_PR_BAND["label"], MEDIA_PR_BAND["cv"], cls="cta cta-alt", position="cta_band")}</p></section>')
+                 f'<p>{tunakare_link(MEDIA_CONTACT_URL, MEDIA_PR_BAND["label"], MEDIA_PR_BAND["cv"], cls="cta cta-alt", position="cta_band_media")}</p></section>')
     return band
 
 
@@ -854,13 +859,13 @@ def build_portal(data, articles):
              '<div class="support-cards">'
              '<div class="digest-card"><h3>部活を応援する</h3>'
              '<p class="note">協賛・応援ができる部活を探せます。</p>'
-             f'<p>{tunakare_link(sponsor_top, "応援できる部活を探す →", "cv_sponsor_click")}</p></div>'
+             f'<p>{tunakare_link(sponsor_top, "応援できる部活を探す →", "cv_sponsor_click", position="support_card_sponsor")}</p></div>'
              '<div class="digest-card"><h3>無料で掲載する</h3>'
              '<p class="note">部活の関係者の方へ。協賛募集ページを無料で掲載できます。</p>'
-             f'<p>{tunakare_link(listing_url, "協賛募集を掲載する →", "cv_listing_click", cls="cta cta-alt")}</p></div>'
+             f'<p>{tunakare_link(listing_url, "協賛募集を掲載する →", "cv_listing_click", cls="cta cta-alt", position="support_card_listing")}</p></div>'
              '<div class="digest-card"><h3>取材募集</h3>'
              '<p class="note">取材してほしい部活を募集しています。</p>'
-             f'<p>{tunakare_link(media_url, "取材を依頼する →", "cv_media_pr_click", cls="cta cta-alt")}</p></div>'
+             f'<p>{tunakare_link(media_url, "取材を依頼する →", "cv_media_pr_click", cls="cta cta-alt", position="support_card_media")}</p></div>'
              '</div></section>')
 
     if articles:

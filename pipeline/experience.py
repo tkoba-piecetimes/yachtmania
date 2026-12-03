@@ -60,7 +60,7 @@ def home(g, data, articles):
     body += f'''<section class="myteam-banner"><div><p class="eyebrow">MY TEAM</p><h2>いつものチームへ、まっすぐ。</h2><p>応援する大学を、この端末に保存。<br>大学情報と水域の大会成績にすぐアクセス。</p></div><a class="cta" href="my-team/">マイチームを選ぶ →</a></section>'''
     if articles:
         body += '<section>' + section_title('03','JOURNAL','ヨットを、もっと深く。','articles/','読みもの一覧') + '<div class="digest">' + ''.join(g.article_card(a,'') for a in articles[:3]) + '</div></section>'
-    body += f'''<section class="support-feature" id="support"><p class="eyebrow">BEYOND THE RACE / PR</p><h2>その挑戦を、<br>部活の未来につなげよう。</h2><div class="support-cards"><div><h3>部活の活動を、もっと広げたい。</h3><p>遠征費や用具費。チームの活動を支える企業協賛をツナカレで。</p>{g.tunakare_link(g.tunakare_url(g.TUNAKARE_BASE['listing_lp'],'listing'),'協賛募集を無料で掲載 ↗','cv_listing_click')}</div><div><h3>頑張る部活を、応援したい。</h3><p>活動内容や協賛条件を確認して、応援したい部活との接点を。</p>{g.tunakare_link(g.SPONSOR_CTA_URL,'協賛募集中の部活を探す ↗','cv_sponsor_click')}</div></div></section>'''
+    body += f'''<section class="support-feature" id="support"><p class="eyebrow">BEYOND THE RACE / PR</p><h2>その挑戦を、<br>部活の未来につなげよう。</h2><div class="support-cards"><div><h3>部活の活動を、もっと広げたい。</h3><p>遠征費や用具費。チームの活動を支える企業協賛をツナカレで。</p>{g.tunakare_link(g.tunakare_url(g.TUNAKARE_BASE['listing_lp'],'listing'),'協賛募集を無料で掲載 ↗','cv_listing_click',position='support_feature_listing')}</div><div><h3>頑張る部活を、応援したい。</h3><p>活動内容や協賛条件を確認して、応援したい部活との接点を。</p>{g.tunakare_link(g.SPONSOR_CTA_URL,'協賛募集中の部活を探す ↗','cv_sponsor_click',position='support_feature_sponsor')}</div></div></section>'''
     g.write_page('',g.page('','ヨットマニア | 大学ヨットの大会・結果・データベース',body,data['meta'],desc='全国9水域の大学ヨット。大会日程、470級・スナイプ級の成績、大学情報を探せるヨットマニア。',page_type='home'))
 
 
