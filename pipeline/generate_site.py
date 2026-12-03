@@ -770,7 +770,7 @@ def gakuchika_data_band(kind):
     """データページ（トップ・水域・成績・カレンダー）の学生向け帯。1ページに1つ、主データの直後に置く。
     kind: home / league / standings / archive / schedule / match。クリックは cv_gakuchika_click（position=data_<kind>）。"""
     heading = f"{SPORT_NAME}部の学生の方へ"
-    sub = "メールアドレス・学年・所属の入力で受け取れます。"
+    sub = "入力は1分。送信後、その場でダウンロードできます。"
     label = f"{SPORT_NAME}部のガクチカ、書き方テンプレ＆例文集（無料PDF）を受け取る"
     return (f'<section class="shukatsu-cta-band data-cta-band" data-cta="cv_gakuchika_click" data-position="data_{kind}">'
             '<span class="pr-tag-light">PR</span>'
