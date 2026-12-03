@@ -28,6 +28,8 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regions import REGION_ORDER, REGIONS
+import postprocess
+import related
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -85,6 +87,31 @@ GAKUCHIKA_URL: str = tunakare_url(TUNAKARE_BASE["gakuchika"], "gakuchika-templat
 # ---- お問い合わせ（中立リレーAPI経由・運営元秘匿。メディアSNS統合要件定義_2026-08 §3-1）
 CONTACT_MEDIA_KEY = "yacht"
 CONTACT_RELAY_URL = "https://mania-contact.vercel.app/api/contact"
+
+
+# ---- 関連記事（pipeline/related.py）のサイト固有設定
+# 結果記事（新着成績）: result-<PDF名のローマ字>-<年度>。PDF名に含まれる水域のローマ字を key にする。
+REGION_NEWS_KEY = {
+    "kanto": "kantou", "kinki-hokuriku": "kinkihokuriku", "kansai": "kansai", "hokkaido": "hokkaidou",
+    "tohoku": "touhoku", "chubu": "chuubu", "chugoku": "chuugoku", "shikoku": "shikoku", "kyushu": "kyuushuu",
+}
+RELATED_NEWS_RE = r"^result-.*?(?P<key>" + "|".join(sorted(REGION_NEWS_KEY.values(), key=len, reverse=True)) + r").*-(?P<ymd>\d{4})$"
+# 水域ページ・成績ページ向けの語（related.KIND_TERMS を置き換える）
+RELATED_KIND_TERMS = {
+    "league": ["水域", "予選", "選手権", "観戦", "日程", "カレンダー", "勢力図"],
+    "match": ["観戦", "見方", "順位", "得点", "ローポイント", "捨てレース", "艇種"],
+}
+# ページ種別ごとの定番ガイド。存在しないslug・比較中ページ（pipeline/holdout.json）・別水域のガイドは自動で無視される。
+RELATED_PINS = {
+    "league": ["daigaku-yacht-suiiki-yosen-guide", "daigaku-yacht-bu-ichiran-suiiki", "daigaku-yacht-nenkan-schedule-2026",
+               "daigaku-yacht-bu-kyougou", "gakusei-yacht-renmei-soshikizu-9suiiki"],
+    "match": ["daigaku-yacht-taikai-kansen-mikata", "daigaku-yacht-taikai-tokuten-juni-kettei",
+              "daigaku-yacht-taikai-youkou-shiori-mikata", "daigaku-yacht-470-snipe-chigai"],
+    "team": ["daigaku-yacht-bu-mikeikensha-guide", "daigaku-yacht-bu-erabikata-checklist",
+             "yacht-bu-shukatsu-gakuchika", "yacht-bu-shinro-shushokusaki"],
+}
+related.configure(news_re=RELATED_NEWS_RE, holdout_file=ROOT / "pipeline" / "holdout.json", pins=RELATED_PINS,
+                  kind_terms=RELATED_KIND_TERMS, skip_categories=("大学別成績",))
 
 
 def build_sponsor_block(*, heading="この部を応援する") -> str:
@@ -731,6 +758,25 @@ def article_card(a, rel):
             f'<p class="note">{escape(a["description"])}</p></div>')
 
 
+def related_scope(code):
+    """水域 code のページに出す関連記事の絞り込み条件（別水域の記事を出さない）。"""
+    return [(REGIONS[code]["name"], [REGIONS[c]["name"] for c in REGION_ORDER if c != code])]
+
+
+def related_block(kind, label, articles, R, page_html, *, code=None, terms=()):
+    """データページ末尾の「関連する読みもの」。ページにすでにある記事リンクは重複させない。
+    code: 対象の水域（その水域の結果記事を1本目に、別水域の記事を除外する）。"""
+    picks = related.for_data_page(kind, label, articles, 4, news_key=REGION_NEWS_KEY.get(code),
+                                  scope=related_scope(code) if code else (), terms=terms,
+                                  exclude=related.linked_slugs(page_html))
+    if not picks:
+        return ""
+    cards = "".join(article_card(a, R) for a in picks)
+    return ('<section class="related-reads"><h2>関連する読みもの</h2>'
+            f'<div class="digest">{cards}</div>'
+            f'<p class="more"><a href="{R}articles/index.html">読みもの一覧へ →</a></p></section>')
+
+
 # ---------------------------------------------------------------- portal
 
 def build_portal(data, articles):
@@ -879,6 +925,7 @@ def build_region(code, data, articles=None):
                  f'<p><!-- index-lane-link --><a href="{L}articles/{region_article["slug"]}/index.html">'
                  f'{escape(region_article["title"])}</a>で、予選・決勝の上位校と大学別成績まとめへの案内を読めます。</p></section>')
 
+    body += related_block("league", r["name"], articles or [], R, body, code=code)
     body += build_sponsor_block(heading=f'{r["name"]}水域の部活を応援する')
 
     title = f'{r["name"]}水域の大学ヨット 加盟大学・大会成績 | ヨットマニア'
@@ -935,6 +982,7 @@ def build_universities(data, articles=None):
                      f'<p><!-- index-lane-link --><a href="{R}articles/{ua["slug"]}/index.html">'
                      f'{escape(ua["title"])}</a>で、2025年度の予選・決勝の順位を確認できます。</p></section>')
 
+        body += related_block("team", u["name"], articles or [], R, body, code=code)
         body += contact_cta(R, "team")
         body += contact_feature_cta(R)
         body += build_sponsor_block()
@@ -988,7 +1036,7 @@ def build_results_page(data):
                                path="results/", desc="大学ヨットの大会成績PDFへのリンク一覧。水域別に毎日更新。"))
 
 
-def build_result_detail(p, data):
+def build_result_detail(p, data, articles=None):
     """成績PDFの表構造の解析に成功した分のページ内結果表示（site/results/<id>/）。"""
     rel = "../../"
     meta = data["meta"]
@@ -1016,6 +1064,7 @@ def build_result_detail(p, data):
                  '大学ごとの最終得点・順位のみを掲載しています。詳細は元のPDFをご確認ください。</p>')
         body += render_summary_table(parsed) + '</section>'
 
+    body += related_block("match", region_name, articles or [], rel, body, code=p["region"], terms=[p["class"]])
     body += contact_cta(rel, "match")
     body += build_sponsor_block(heading=f'{region_name}水域の部活を応援する')
 
@@ -1041,8 +1090,8 @@ def build_articles(articles, meta):
     rel = "../../"
     glossary_terms = load_glossary_terms()
     for a in articles:
-        others = [x for x in articles if x["slug"] != a["slug"]][:3]
-        related = "".join(
+        others = related.pick(a, articles, n=6)
+        related_html = "".join(
             f'<li><a href="../{x["slug"]}/index.html">{escape(x["title"])}</a></li>'
             for x in others)
         body = (f'<p class="breadcrumb"><a href="{rel}index.html">トップ</a> › '
@@ -1060,12 +1109,15 @@ def build_articles(articles, meta):
             body += TERM_TIP_SCRIPT
         body += cta_band(a.get("cta"))
         body += shukatsu_cta_band()
-        if related:
-            body += f'<section><h2>あわせて読む</h2><ul>{related}</ul></section>'
+        if related_html:
+            body += f'<section><h2>あわせて読む</h2><ul>{related_html}</ul></section>'
+        jsonld = postprocess.article_jsonld(
+            a, site_name="ヨットマニア", site_url=SITE_BASE, canonical=f'{SITE_BASE}articles/{a["slug"]}/',
+            image=f"{SITE_BASE}assets/ogp.png" if (ASSETS / "ogp.png").exists() else None)
         write_page(f"articles/{a['slug']}",
                    page(rel, f'{a["title"]} | ヨットマニア', body, meta,
                         path=f'articles/{a["slug"]}/', desc=a.get("description", ""), og_type="article",
-                        sticky=sticky_bar()))
+                        extra_head=jsonld + "\n", sticky=sticky_bar()))
 
 
 # ---------------------------------------------------------------- contact
@@ -1406,6 +1458,8 @@ td.note { color:var(--sub); font-size:.78rem; }
   font-size:.62rem; font-weight:800; padding:.12em .5em; border-radius:5px;
   letter-spacing:.05em; vertical-align:middle; }
 
+.related-reads .digest-card h3 { font-size:.9rem; }
+
 .support-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
   gap:1rem; }
 
@@ -1519,11 +1573,14 @@ def main():
     my_team(sys.modules[__name__], data)
     for p in data["results"]:
         if p.get("has_detail"):
-            build_result_detail(p, data)
+            build_result_detail(p, data, articles)
     build_articles(articles, data["meta"])
     build_contact(data["meta"])
     build_dashboard(data, articles, data["meta"])
     write_sitemap_and_robots()
+    postprocess.run(SITE, site_base=SITE_BASE)
+    if articles:
+        print(related.report(articles))
 
     print(f"OK: {len(_sitemap_paths)} pages "
           f"({len(REGION_ORDER)} regions, {len(data['universities'])} universities) in {SITE}")
