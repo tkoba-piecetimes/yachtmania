@@ -108,6 +108,10 @@ td.note { color:var(--sub); font-size:.78rem; }
   font-size:.62rem; font-weight:800; padding:.12em .5em; border-radius:5px;
   letter-spacing:.05em; vertical-align:middle; }
 
+.data-cta-band { padding:.8rem 1.1rem; margin:1.4rem 0 0; }
+.data-cta-band .cta { max-width:100%; background:#fff; color:var(--navy); }
+.related-reads .digest-card h3 { font-size:.9rem; }
+
 .support-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
   gap:1rem; }
 
