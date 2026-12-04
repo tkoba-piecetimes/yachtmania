@@ -28,6 +28,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regions import REGION_ORDER, REGIONS
+import lastmod
 import postprocess
 import related
 
@@ -318,7 +319,7 @@ def load_data():
     calendar = load_json("calendar.json", [])
     results = load_json("results_pdfs.json", [])
     schedule_pdfs = load_json("schedule_pdfs.json", [])
-    meta = load_json("meta.json", {"fetched_at": datetime.now().isoformat(timespec="seconds"),
+    meta = load_json("meta.json", {"fetched_at": datetime.now(related.JST).replace(tzinfo=None).isoformat(timespec="seconds"),
                                     "sources": []})
 
     for r in results:
@@ -374,7 +375,7 @@ def is_new(first_detected_at: str) -> bool:
         d = date.fromisoformat(first_detected_at)
     except (TypeError, ValueError):
         return False
-    return (date.today() - d).days <= NEW_WITHIN_DAYS
+    return (related.today_jst() - d).days <= NEW_WITHIN_DAYS
 
 
 def date_jp(iso: str) -> str:
@@ -1283,7 +1284,7 @@ DASHBOARD_PATH = "dash-ym-ops"  # 非公開運用ダッシュボード（noindex
 
 def build_dashboard(data, articles, meta):
     rel = "../"
-    today = date.today()
+    today = related.today_jst()
 
     body = ('<h1>運営ダッシュボード</h1>'
             f'<p class="lead">ヨットマニアの定点観測。毎朝の自動更新で最新化されます。'
@@ -1339,11 +1340,22 @@ def build_dashboard(data, articles, meta):
 
 # ---------------------------------------------------------------- misc output
 
-def write_sitemap_and_robots():
-    today = date.today().isoformat()
+def write_sitemap_and_robots(articles=(), initial_dates=None):
+    """sitemap.xml を書く。lastmod は、ページの中身が変わった日（pipeline/lastmod.py の記録で決める）。"""
+    paths = list(dict.fromkeys(_sitemap_paths))
+    today = related.today_jst()
+    fixed = {}
+    for a in articles:
+        d = lastmod.article_date(a, today)
+        if d:
+            fixed[f'articles/{a["slug"]}/'] = d
+    dates, stats = lastmod.resolve_with_stats(
+        SITE, paths, state_path=DATA / "lastmod.json", today=today, fixed_dates=fixed,
+        initial_dates=initial_dates, baseline_url=SITE_BASE + "lastmod.json", extra_volatile=(r"\bNEW\b",))
+    print(lastmod.summary_line(stats))
     urls = "".join(
-        f"<url><loc>{SITE_BASE}{p}</loc><lastmod>{today}</lastmod></url>"
-        for p in _sitemap_paths)
+        f"<url><loc>{SITE_BASE}{p}</loc><lastmod>{dates[p]}</lastmod></url>"
+        for p in paths)
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -1583,6 +1595,7 @@ tr[id^="term-"]:target { background:var(--accent-soft); }
 
 
 def main():
+    initial_dates = lastmod.read_sitemap_dates(SITE / "sitemap.xml", SITE_BASE)
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir(parents=True)
@@ -1619,8 +1632,8 @@ def main():
     build_articles(articles, data["meta"])
     build_contact(data["meta"])
     build_dashboard(data, articles, data["meta"])
-    write_sitemap_and_robots()
     postprocess.run(SITE, site_base=SITE_BASE)
+    write_sitemap_and_robots(articles, initial_dates)
     if articles:
         print(related.report(articles))
 
