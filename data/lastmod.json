@@ -1,7 +1,7 @@
 {"version":1,"pages":{
 "":{"d":"2026-12-11","h":"221f97f90fc3ecac"},
 "archive/":{"d":"2026-12-04","h":"3e6b44e5ba885a76"},
-"articles/":{"d":"2026-12-11","h":"da48348a1e6436cb"},
+"articles/":{"d":"2026-12-12","h":"d417fffd693a0834"},
 "articles/daigaku-yacht-470-snipe-chigai/":{"d":"2026-08-28","h":"3f33e1724f0e5411"},
 "articles/daigaku-yacht-bu-buinsuu-kibo/":{"d":"2026-11-03","h":"d7076677c7d10eca"},
 "articles/daigaku-yacht-bu-dinghy-cruiser-chigai/":{"d":"2026-10-08","h":"02dbdc718d12ab45"},
@@ -44,7 +44,7 @@
 "articles/result-chuugoku2025-2025/":{"d":"2026-08-14","h":"b97dc9a8509f51a6"},
 "articles/result-fukkoushienreiwa7nendokinkihokurikugakus-2025/":{"d":"2026-08-14","h":"2cbd3fc279eb523a"},
 "articles/result-hokkaidouinkare-2025/":{"d":"2026-08-14","h":"41713eb4e6789057"},
-"articles/result-kantou2025akiinkarekesshou-2025/":{"d":"2026-08-14","h":"07c9dadd7190d762"},
+"articles/result-kantou2025akiinkarekesshou-2025/":{"d":"2026-12-12","h":"3f713a0acaa82f9e"},
 "articles/result-kantou2025akiinkareyosen-2025/":{"d":"2026-08-14","h":"8917151f485e3a81"},
 "articles/result-kyuushuuinkare-2025/":{"d":"2026-08-14","h":"86948e0cc254a619"},
 "articles/result-shikoku2025inkaresuiikiyosen-2025/":{"d":"2026-08-14","h":"e5a0af3aaa956404"},
@@ -60,7 +60,7 @@
 "articles/univ-results-tokyo-2025/":{"d":"2026-08-22","h":"c2be42b7490dfb59"},
 "articles/univ-results-tokyo-noko-2025/":{"d":"2026-08-23","h":"13b67155af72302c"},
 "articles/univ-results-toukyoukagaku-2025/":{"d":"2026-08-23","h":"20e0f94e4e97fac7"},
-"articles/univ-results-yokohama-city-2025/":{"d":"2026-08-24","h":"aac856eaba781864"},
+"articles/univ-results-yokohama-city-2025/":{"d":"2026-12-12","h":"6bd2257b9e422e0c"},
 "articles/univ-results-yokohama-national-2025/":{"d":"2026-08-24","h":"a85a75484b2cd183"},
 "articles/yacht-bu-boots-shoes-erabikata/":{"d":"2026-12-08","h":"c38e80e7c508d9d1"},
 "articles/yacht-bu-bukai-souba/":{"d":"2026-10-30","h":"69de825b1a8a0149"},
@@ -242,6 +242,6 @@
 "universities/tsukuba/":{"d":"2026-12-04","h":"948ac0b66527745d"},
 "universities/uec/":{"d":"2026-12-04","h":"c3ea96d1d03717a2"},
 "universities/waseda/":{"d":"2026-12-04","h":"39f675dfbe0f5c93"},
-"universities/yokohama-city/":{"d":"2026-12-04","h":"fd4ace8b77fa2f34"},
+"universities/yokohama-city/":{"d":"2026-12-12","h":"b0e66ab510b11b71"},
 "universities/yokohama-national/":{"d":"2026-12-04","h":"f4a62f02c237471f"}
 }}
