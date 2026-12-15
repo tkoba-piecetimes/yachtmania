@@ -682,6 +682,7 @@ def page(rel, title, body, meta, *, path="", desc="", extra_head="", og_type="we
     <p>ヨットマニアは大学ヨット部の情報メディアです。大会成績は公式PDFの表構造を元に掲載しており、
     レイアウトの都合で表として読み取れなかった分はPDFへのリンクのみを掲載しています。
     確定情報は必ず各成績PDFおよび各連盟公式の発表をご確認ください。</p>
+    <p>運営：株式会社PieceTimes</p>
   </div>
 </footer>
 {sticky}
