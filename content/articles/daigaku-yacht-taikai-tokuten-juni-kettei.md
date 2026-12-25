@@ -19,7 +19,7 @@ cta: sponsor
 
 ## 団体戦は、複数艇の合計点で大学同士が競う
 
-大学ヨットの団体戦は、1艇だけの得点を争うのではなく、同じ大学の複数艇の得点を合計して大学ごとの総合得点を競う形式が一般的です。たとえば関東水域の学生ヨット選手権大会では、470級・スナイプ級それぞれ複数艇の合計得点で団体順位が決まります。水域予選から全国大会へ進む仕組みの詳細は、[大学ヨットの水域予選とは？](https://yachtmania.jp/articles/daigaku-yacht-suiiki-yosen-guide/index.html)、春季・秋季大会の違いとシード権の関係は、[大学ヨットの春季大会と秋季大会は何が違う？](https://yachtmania.jp/articles/daigaku-yacht-shunki-shuuki-taikai-chigai/index.html)で解説しています。これに対して、1艇ごとの得点だけで順位を争う個人戦もあり、こちらは[全日本学生ヨット個人選手権大会とは？](https://yachtmania.jp/articles/daigaku-yacht-kojin-senshuken-guide/index.html)で団体戦との違いを整理しています。
+大学ヨットの団体戦は、1艇だけの得点を争うのではなく、同じ大学の複数艇の得点を合計して大学ごとの総合得点を競う形式が一般的です。たとえば関東水域の学生ヨット選手権大会では、470級・スナイプ級それぞれ複数艇の合計得点で団体順位が決まります。水域予選から全国大会へ進む仕組みの詳細は、[大学ヨットの水域予選とは？](https://yachtmania.jp/articles/daigaku-yacht-suiiki-yosen-guide/index.html)、春季・秋季大会の違いとシード権の関係は、[大学ヨットの春季大会と秋季大会は何が違う？](https://yachtmania.jp/articles/daigaku-yacht-shunki-shuuki-taikai-chigai/index.html)で解説しています。これに対して、1艇ごとの得点だけで順位を争う個人戦もあり、こちらは[全日本学生ヨット個人選手権大会とは？](https://yachtmania.jp/articles/daigaku-yacht-kojin-senshuken-guide/index.html)で団体戦との違いを整理しています。合計点の仕組みにより、どちらのクラスでも1位でない大学が総合優勝した全日本インカレの例は、[歴代優勝校ランキング](https://yachtmania.jp/articles/zennihon-gakusei-yacht-rekidai-yushoko/index.html)で紹介しています。
 
 ## レース数が増えると使われる「捨てレース」のルール
 
