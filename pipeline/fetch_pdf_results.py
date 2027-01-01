@@ -32,7 +32,7 @@ from urllib.parse import quote
 import pdfplumber
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import UA
+from common import UA, report_failure
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -289,6 +289,7 @@ def main():
 
     ok = fail = skip = 0
     fail_log = []
+    download_failures = []  # 表の解析に失敗した分はPDFリンクに切り替える想定内の動きなので含めない
     for e in entries:
         out_path = OUT_DIR / f"{e['id']}.json"
         if out_path.exists():
@@ -299,6 +300,7 @@ def main():
         except Exception as ex:
             fail += 1
             fail_log.append(f"{e['filename']}: ダウンロード失敗 ({ex})")
+            download_failures.append(fail_log[-1])
             continue
         try:
             parsed, reason = parse_pdf(pdf_bytes)
@@ -315,7 +317,10 @@ def main():
     print(f"pdf成績解析: 成功{ok}件 / 失敗{fail}件（PDFリンクへフォールバック） / 解析済みスキップ{skip}件")
     for line in fail_log:
         print(f"  [skip] {line}")
+    if download_failures:
+        report_failure("ヨットの成績PDFの取り込み失敗", " / ".join(download_failures))
+    return 1 if download_failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

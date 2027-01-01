@@ -33,9 +33,14 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install pykakasi pdfplumber
+      # 取り込みは失敗しても前回の内容で生成・公開まで進め、最後の手順でジョブを失敗にする
       - name: Fetch yacht data (加盟大学・大会カレンダー・成績PDFリンク)
+        id: fetch
+        continue-on-error: true
         run: python pipeline/fetch_all.py
       - name: Parse result PDFs (新規検知分のみ表構造を解析)
+        id: pdf
+        continue-on-error: true
         run: python pipeline/fetch_pdf_results.py
       - name: Generate Type A articles (新着成績 / 大学別成績まとめ / 水域別シーズン総括)
         run: python pipeline/generate_articles.py
@@ -117,3 +122,8 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ steps.artifact.outputs.name }}
+      - name: Fail the job if a fetch failed
+        if: steps.fetch.outcome == 'failure' || steps.pdf.outcome == 'failure'
+        run: |
+          echo "取り込みに失敗しました（サイトは公開済み。失敗した分は前回の内容）。Fetch yacht data と Parse result PDFs のログを確認してください。"
+          exit 1
