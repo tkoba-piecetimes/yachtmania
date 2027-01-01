@@ -13,7 +13,7 @@ cta: sponsor
 
 全日本学生ヨット選手権は、大学ヨットの全国大会です。団体戦として行われ、470級とスナイプ級という2つのクラスの成績を合算して総合順位を決める方式が採られています。この大会に出場するには、北海道・東北・関東・中部・近畿北陸・関西・中国・四国・九州という全国9水域のいずれかで行われる水域予選を勝ち抜く必要があります。主催は全日本学生ヨット連盟です。
 
-大会全体の仕組みについては[全日本インカレ観戦ガイド](https://yachtmania.jp/articles/zennihon-gakusei-yacht-senshuken-kansen-guide/index.html)、水域予選の位置づけについては[大学ヨット水域予選ガイド](https://yachtmania.jp/articles/daigaku-yacht-suiiki-yosen-guide/index.html)で詳しく解説しています。また、470級とスナイプ級の違いは[470級とスナイプ級の違い](https://yachtmania.jp/articles/daigaku-yacht-470-snipe-chigai/index.html)にまとめています。
+大会全体の仕組みについては[全日本インカレ観戦ガイド](https://yachtmania.jp/articles/zennihon-gakusei-yacht-senshuken-kansen-guide/index.html)、水域予選の位置づけについては[大学ヨット水域予選ガイド](https://yachtmania.jp/articles/daigaku-yacht-suiiki-yosen-guide/index.html)で詳しく解説しています。また、470級とスナイプ級の違いは[470級とスナイプ級の違い](https://yachtmania.jp/articles/daigaku-yacht-470-snipe-chigai/index.html)にまとめています。艇に乗る2人の役割は[スキッパーとクルーの違い](https://yachtmania.jp/articles/daigaku-yacht-bu-skipper-crew-chigai/index.html)、個人戦や女子の大会を含む全国大会の種類は[全日本学生ヨット選手権3大会の違い](https://yachtmania.jp/articles/daigaku-yacht-zennihon-sanshurui-chigai/index.html)で整理しています。
 
 ## 全日本インカレの総合優勝校は近年こう動いた（2019〜2025年度）
 
@@ -85,7 +85,7 @@ cta: sponsor
 - 新歓から引退までの年間スケジュール
 - 部費や遠征・合宿にかかる費用
 
-大学ヨット部は、高校までの競技経験を問わず大学から始める部員が主力になっている部も多く見られます。入部先を選ぶ際のチェック項目は[大学ヨット部の選び方チェックリスト](https://yachtmania.jp/articles/daigaku-yacht-bu-erabikata-checklist/index.html)にまとめています。練習拠点や使用艇種は大学ページからも確認でき、たとえば[法政大学](https://yachtmania.jp/universities/hosei/index.html)や[中央大学](https://yachtmania.jp/universities/chuo/index.html)のページでは、拠点となるハーバーと出場クラスを掲載しています。各水域ページの加盟大学一覧からも、大学ページをたどれます。強豪校に限らず、ヨット部がある大学を水域ごとに広く調べたい場合は、[ヨット部がある大学一覧｜全国9水域の加盟大学と調べ方](https://yachtmania.jp/articles/daigaku-yacht-bu-ichiran-suiiki/index.html)<!-- index-lane-link -->が役立ちます。
+大学ヨット部は、高校までの競技経験を問わず大学から始める部員が主力になっている部も多く見られます。入部先を選ぶ際のチェック項目は[大学ヨット部の選び方チェックリスト](https://yachtmania.jp/articles/daigaku-yacht-bu-erabikata-checklist/index.html)にまとめています。練習拠点や使用艇種は大学ページからも確認でき、たとえば[法政大学](https://yachtmania.jp/universities/hosei/index.html)や[中央大学](https://yachtmania.jp/universities/chuo/index.html)のページでは、拠点となるハーバーと出場クラスを掲載しています。各水域ページの加盟大学一覧からも、大学ページをたどれます。部の雰囲気や1日の流れを知りたい場合は[練習頻度と1日の流れ](https://yachtmania.jp/articles/daigaku-yacht-bu-renshu-hindo-ichinichi-nagare/index.html)、入部の可否が気になる場合は[入部試験・セレクションの有無](https://yachtmania.jp/articles/daigaku-yacht-bu-nyubu-selection-arunoka/index.html)も参考になります。強豪校に限らず、ヨット部がある大学を水域ごとに広く調べたい場合は、[ヨット部がある大学一覧｜全国9水域の加盟大学と調べ方](https://yachtmania.jp/articles/daigaku-yacht-bu-ichiran-suiiki/index.html)<!-- index-lane-link -->が役立ちます。
 
 ## 2026年度（第91回）全日本インカレの結果
 
