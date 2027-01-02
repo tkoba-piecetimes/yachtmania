@@ -67,7 +67,7 @@ level: 経験者
 
 ## 部の備品管理としてのセールの手入れ
 
-セールの手入れは、部員一人ひとりの日々の心がけだけでなく、部全体の備品管理の一部でもあります。艇やセールの更新費用については[艇の費用・資金調達に関する記事](https://yachtmania.jp/articles/yacht-bu-tei-hiyou-shikinchoutatsu/index.html)で触れていますが、日常的な手入れを丁寧に行うことは、買い替えのタイミングを先延ばしにできる、部にとって費用対効果の高い取り組みでもあります。自分の大学がどの水域の学連に加盟しているかは[水域ディレクトリ](https://yachtmania.jp/regions/index.html)から確認できますし、他大学の活動状況は[大学ページ一覧](https://yachtmania.jp/universities/rikkyo/index.html)から見ることができます。同じ水域の他大学がどのような体制で艇・セールを管理しているか、新歓期や合宿の際に情報交換してみるのも参考になるはずです。
+セールの手入れは、部員一人ひとりの日々の心がけだけでなく、部全体の備品管理の一部でもあります。艇やセールの更新費用については[艇の費用・資金調達に関する記事](https://yachtmania.jp/articles/yacht-bu-tei-hiyou-shikinchoutatsu/index.html)で触れていますが、日常的な手入れを丁寧に行うことは、買い替えのタイミングを先延ばしにできる、部にとって費用対効果の高い取り組みでもあります。セール1枚の値段の目安（国内ショップの470級メインセールの表示例）は[ヨット部のセールの値段の記事](https://yachtmania.jp/articles/yacht-bu-sail-nedan-kounyuu-koshin/index.html)で確認できます。自分の大学がどの水域の学連に加盟しているかは[水域ディレクトリ](https://yachtmania.jp/regions/index.html)から確認できますし、他大学の活動状況は[大学ページ一覧](https://yachtmania.jp/universities/rikkyo/index.html)から見ることができます。同じ水域の他大学がどのような体制で艇・セールを管理しているか、新歓期や合宿の際に情報交換してみるのも参考になるはずです。
 
 ## まとめ
 
